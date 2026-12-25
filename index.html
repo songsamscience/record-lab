@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-ss-tool="mic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>송쌤과학 | 레코드랩</title>
+<meta name="description" content="마이크로 내 목소리를 녹음하고 잡음을 줄여 영상에 알맞은 소리로 저장해요. 녹음은 서버로 보내지 않아요.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./songsam-ui.css">
+<script src="./songsam-ui.js"></script>
+  <script type="module" crossorigin src="./assets/index-CH4H1wsT.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BGZI8cBU.css">
+</head>
+<body class="ss-root">
+<section class="ss-solo" id="app">
+  <header class="ss-bar">
+    <span data-ss-brand data-ss-standalone></span>
+    <span class="ss-vr" data-ss-standalone aria-hidden="true"></span>
+    <span class="ss-bar__tool" data-ss-standalone><span class="ss-mark ss-mark--sm" data-ss-icon="mic"></span><span class="ss-bar__name" id="toolName">레코드랩</span></span>
+    <span class="ss-bar__ctx" id="ctx"></span>
+    <span class="ss-bar__acts">
+      <button type="button" class="ss-btn ss-btn--quiet" id="again" data-in="done" title="다시 녹음 (R)" aria-label="다시 녹음"><span data-ss-icon="mic"></span><span class="rl-t">다시 녹음</span></button>
+      <button type="button" class="ss-btn" id="send" data-in="done"><span data-ss-icon="send"></span>보내기</button>
+      <button type="button" class="ss-btn ss-btn--quiet ss-btn--icon" id="helpBtn" data-ss-standalone data-ss-icon="help" aria-label="도움말 (F1)" title="도움말 (F1)"></button>
+      <button type="button" class="ss-btn ss-btn--quiet ss-btn--icon" data-ss-theme-toggle data-ss-standalone></button>
+    </span>
+  </header>
+
+  <main class="ss-solo__main"><div class="ss-solo__col">
+    <div class="ss-row rl-top">
+      <h1 class="ss-t-display" id="title"></h1>
+      <span class="ss-recdot ss-recdot--live rl-dot" data-in="rec" aria-hidden="true"></span>
+      <span class="ss-figure ss-figure--value" data-in="count rec paused done" id="time" role="timer"></span>
+    </div>
+
+    <div class="ss-field" data-in="pre">
+      <label class="ss-label" for="mic">마이크</label>
+      <select class="ss-select" id="mic"><option value="">마이크를 찾고 있어요</option></select>
+    </div>
+
+    <div class="ss-meter" data-in="pre count rec paused" id="meter" role="meter" aria-label="소리 크기" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60" aria-valuetext="마이크가 꺼져 있어요">
+      <div class="ss-row"><span class="ss-label">소리 크기</span><span class="ss-t-ui" id="mtext"></span></div>
+      <div class="ss-meter__track" id="track"><span class="ss-meter__ok"></span><span class="ss-meter__over"></span><span class="ss-meter__fill"></span><span class="ss-meter__peak"></span></div>
+      <div class="ss-meter__scale" aria-hidden="true"><span style="left:0">−60</span><span style="left:33.3%">−40</span><span style="left:63%">−20</span><span class="ss-meter__zone" style="left:80%">알맞음</span><span style="left:100%">0 dB</span></div>
+      <div class="ss-row rl-check" data-in="pre"><p class="ss-help" id="mhelp"></p><button type="button" class="ss-btn" id="micOn">마이크 켜기</button></div>
+    </div>
+
+    <p class="rl-note" id="note" role="status" hidden></p>
+
+    <ol class="rl-script" id="lines" data-in="count rec paused" aria-label="읽을 대본" hidden></ol>
+
+    <div class="ss-stack ss-stack--sm" data-in="rec paused done">
+      <div class="ss-wave rl-wave" id="wave"><canvas aria-hidden="true"></canvas></div>
+      <div class="ss-row rl-play" data-in="done">
+        <button type="button" class="ss-btn" id="play"></button>
+        <span class="ss-seg" role="group" aria-label="들어 볼 소리"><button type="button" id="abRaw" aria-pressed="false">원본</button><button type="button" id="abOut" aria-pressed="true">다듬은 소리</button></span>
+      </div>
+      <p class="ss-help" id="result" data-in="done"></p>
+      <div class="ss-cluster rl-edit" data-in="done" id="edit">
+        <button type="button" class="ss-chip" id="redo"><span data-ss-icon="mic"></span>고른 곳만 다시 녹음</button>
+        <button type="button" class="ss-chip" id="cut"><span data-ss-icon="close"></span>잘라 내기</button>
+        <button type="button" class="ss-chip" id="undo"><span data-ss-icon="undo"></span>되돌리기</button>
+        <span id="marks" class="ss-cluster"></span>
+        <span class="ss-t-cap" id="editHint"></span>
+      </div>
+    </div>
+
+    <div class="ss-solo__go">
+      <button type="button" class="ss-btn ss-btn--primary ss-btn--lg" id="go"></button>
+      <div class="ss-cluster rl-under">
+        <button type="button" class="ss-btn" id="pause" data-in="rec paused"></button>
+        <button type="button" class="ss-btn ss-btn--quiet" id="mark" data-in="rec">틀린 곳 표시</button>
+        <span class="ss-seg" data-in="done" role="group" aria-label="저장 형식"><button type="button" id="fWav" aria-pressed="true">WAV</button><button type="button" id="fMp3" aria-pressed="false">MP3</button></span>
+        <span class="ss-t-cap" id="hint"></span>
+      </div>
+    </div>
+
+    <div class="ss-field" data-in="pre done">
+      <span class="ss-label" id="polishL">소리 다듬기 <span class="ss-help rl-soft">— 원본은 늘 그대로 남아요</span></span>
+      <div class="ss-tiles ss-tiles--3" role="group" aria-labelledby="polishL" id="tiles">
+        <button type="button" class="ss-tile" data-preset="raw">그대로<small>아무것도 안 함</small></button>
+        <button type="button" class="ss-tile" data-preset="clean">깨끗하게<small>잡음 줄이고 크기 맞춤</small></button>
+        <button type="button" class="ss-tile" data-preset="clear">또렷하게<small>목소리를 앞으로</small></button>
+      </div>
+      <p class="ss-help" id="custom" hidden>직접 맞춤 — 아래 세부 조절 값을 쓰고 있어요.</p>
+    </div>
+
+    <div>
+      <details class="ss-more" data-in="pre done" id="more">
+        <summary><span data-ss-icon="chevron"></span>세부 조절</summary>
+        <div class="ss-more__body">
+          <div class="ss-field"><div class="ss-row"><label class="ss-label" for="gain">마이크 소리 키우기</label><output class="ss-t-ui ss-num ss-accent-ink" id="gainV" for="gain"></output></div><input class="ss-range" id="gain" type="range" min="-12" max="24" step="1"></div>
+          <div class="ss-field"><div class="ss-row"><label class="ss-label" for="noise">잡음 줄이기</label><output class="ss-t-ui ss-accent-ink" id="noiseV" for="noise"></output></div><input class="ss-range" id="noise" type="range" min="0" max="3" step="1"></div>
+          <div class="ss-row"><label class="ss-label" for="strong">더 센 잡음 줄이기 <span class="ss-help rl-soft">딸깍 소리까지</span></label><input class="ss-switch" id="strong" type="checkbox"></div>
+          <div class="ss-row"><label class="ss-label" for="lowcut">웅웅거리는 낮은 소리 줄이기</label><input class="ss-switch" id="lowcut" type="checkbox"></div>
+          <div class="ss-row"><label class="ss-label" for="deess">쇳소리(ㅅ·ㅊ) 줄이기</label><input class="ss-switch" id="deess" type="checkbox"></div>
+          <div class="ss-row"><label class="ss-label" for="clarity">목소리 선명하게</label><input class="ss-switch" id="clarity" type="checkbox"></div>
+          <div class="ss-row"><label class="ss-label" for="level">작은 말·큰 말 고르게</label><input class="ss-switch" id="level" type="checkbox"></div>
+          <div class="ss-row"><label class="ss-label" for="hush">말 사이 조용하게</label><input class="ss-switch" id="hush" type="checkbox"></div>
+          <div class="ss-row"><label class="ss-label" for="loud">영상에 알맞은 크기로 맞추기</label><input class="ss-switch" id="loud" type="checkbox"></div>
+          <div class="ss-row"><label class="ss-label" for="trim">앞뒤 조용한 부분 잘라 내기</label><input class="ss-switch" id="trim" type="checkbox"></div>
+          <p class="ss-t-eyebrow rl-wide" data-in="pre">녹음할 때</p>
+          <div class="ss-row" data-in="pre"><label class="ss-label" for="count">3초 세고 시작하기</label><input class="ss-switch" id="count" type="checkbox"></div>
+          <div class="ss-row" data-in="pre" data-ss-desktop="capture.systemAudio" data-ss-why="컴퓨터 소리 함께 녹음하기는 설치판에서 쓸 수 있어요."><label class="ss-label" for="sys">컴퓨터 소리 함께 녹음</label><input class="ss-switch" id="sys" type="checkbox"></div>
+          <div class="ss-row" data-in="pre" data-ss-desktop="files.large" data-ss-why="녹음하면서 파일로도 남기기는 설치판에서 쓸 수 있어요."><label class="ss-label" for="disk">녹음하면서 파일로도 남기기</label><input class="ss-switch" id="disk" type="checkbox"></div>
+          <p class="ss-t-eyebrow rl-wide" data-in="done">저장할 때</p>
+          <div class="ss-field" data-in="done"><label class="ss-label" for="name">파일 이름</label><input class="ss-input" id="name" type="text" maxlength="60" autocomplete="off"></div>
+          <div class="ss-stack ss-stack--sm" data-in="done">
+            <div class="ss-row"><label class="ss-label" for="withRaw">원본도 함께 저장</label><input class="ss-switch" id="withRaw" type="checkbox"></div>
+            <button type="button" class="ss-btn ss-btn--block" id="split">문장마다 나눠 저장</button>
+          </div>
+        </div>
+      </details>
+      <details class="ss-more" data-in="pre" id="scriptBox">
+        <summary><span data-ss-icon="chevron"></span>대본 보며 읽기</summary>
+        <div class="ss-stack ss-stack--sm rl-pad">
+          <label class="ss-help" for="script">읽을 글을 넣어 두면 녹음할 때 한 문장씩 크게 보여요. 다음 문장은 ↓ 키나 문장을 눌러요.</label>
+          <textarea class="ss-textarea" id="script" rows="4" placeholder="여기에 대본을 붙여 넣어요."></textarea>
+        </div>
+      </details>
+      <details class="ss-more" data-in="pre done" id="recentBox">
+        <summary><span data-ss-icon="chevron"></span>최근 녹음 <span class="ss-help rl-soft" id="recentN"></span></summary>
+        <div class="ss-stack ss-stack--sm rl-pad"><div class="ss-recent" id="recent"></div>
+        <div class="ss-row"><p class="ss-help">이 브라우저에만 보관돼요. 함께 쓰는 컴퓨터라면 지우고 나가세요.</p><button type="button" class="ss-btn ss-btn--quiet ss-btn--danger" id="wipe">모두 지우기</button></div></div>
+      </details>
+    </div>
+    <p class="ss-t-cap rl-foot"><button type="button" class="rl-link" id="help2">도움말</button> · 녹음은 서버로 보내지 않아요</p>
+  </div></main>
+  <footer class="ss-strip" data-ss-brand data-ss-standalone></footer>
+</section>
+
+<dialog class="ss-dialog" id="sendDlg" aria-labelledby="sendT">
+  <div class="ss-dialog__head"><h2 class="ss-t-head" id="sendT">다듬은 소리를 어디로 보낼까요?</h2><button type="button" class="ss-btn ss-btn--quiet ss-btn--icon" data-close data-ss-icon="close" aria-label="닫기"></button></div>
+  <div class="ss-dialog__body"><div class="ss-tiles">
+    <button type="button" class="ss-tile" data-send="video">비디오랩<small>영상의 소리 줄에 넣어요</small></button>
+    <button type="button" class="ss-tile" data-send="audio">사운드랩<small>자르거나 형식을 바꿔요</small></button>
+  </div></div>
+</dialog>
+
+<dialog class="ss-dialog" id="helpDlg" aria-labelledby="helpT">
+  <div class="ss-dialog__head"><h2 class="ss-t-head" id="helpT">레코드랩 도움말</h2><button type="button" class="ss-btn ss-btn--quiet ss-btn--icon" data-close data-ss-icon="close" aria-label="닫기"></button></div>
+  <div class="ss-dialog__body ss-stack rl-help">
+    <div><h3 class="ss-t-sub">녹음하는 순서</h3><ol>
+      <li>마이크를 고르고 「마이크 켜기」를 눌러 평소 목소리로 말해 봐요. 막대가 「알맞음」 안에서 움직이면 좋아요.</li>
+      <li>「녹음 시작」을 누르면 3초를 세고 시작해요. 그 3초 동안 조용히 있으면 잡음을 더 잘 줄여요.</li>
+      <li>끝내면 바로 다듬어요. 「원본」과 「다듬은 소리」를 번갈아 듣고 저장해요. 두 소리는 크기를 맞춰 들려줘요.</li>
+    </ol></div>
+    <div><h3 class="ss-t-sub">틀린 곳 고치기</h3><p>파형을 끌어 틀린 곳을 고른 뒤 「고른 곳만 다시 녹음」이나 「잘라 내기」를 눌러요. 녹음 중에 「틀린 곳 표시」를 눌러 두면 나중에 그 자리로 바로 가요.</p></div>
+    <div><h3 class="ss-t-sub">알아 두기</h3><ul>
+      <li>마이크는 단추를 눌러야 켜지고, 녹음을 끝내면 꺼져요.</li>
+      <li>「마이크 소리 키우기」를 바꿔도 원본은 그대로예요. 원본이 찌그러졌다면 마이크를 조금 떼고 다시 녹음해 주세요.</li>
+      <li>저장한 파일은 한 채널(모노)이에요. 영상에 넣으면 양쪽에서 같게 들려요.</li>
+      <li>한 번에 30분까지 녹음할 수 있어요.</li>
+    </ul></div>
+    <div><h3 class="ss-t-sub">단축키</h3><dl class="rl-keys">
+      <dt><span class="ss-kbd">R</span> <span class="ss-kbd">Space</span></dt><dd>녹음 시작 · 끝내기</dd>
+      <dt><span class="ss-kbd">P</span></dt><dd>잠깐 멈춤 · 이어 녹음</dd>
+      <dt><span class="ss-kbd">M</span></dt><dd>틀린 곳 표시</dd>
+      <dt><span class="ss-kbd">↓</span> <span class="ss-kbd">↑</span></dt><dd>대본 다음 · 앞 문장</dd>
+      <dt><span class="ss-kbd">Space</span></dt><dd>녹음 뒤: 듣기 · 멈추기</dd>
+      <dt><span class="ss-kbd">A</span></dt><dd>원본 ↔ 다듬은 소리</dd>
+      <dt><span class="ss-kbd">I</span> <span class="ss-kbd">O</span></dt><dd>여기부터 · 여기까지 고르기</dd>
+      <dt><span class="ss-kbd">Ctrl</span> <span class="ss-kbd">S</span></dt><dd>저장</dd>
+      <dt><span class="ss-kbd">Ctrl</span> <span class="ss-kbd">Z</span></dt><dd>잘라 내기 · 다시 녹음 되돌리기</dd>
+      <dt><span class="ss-kbd">D</span></dt><dd>밝은 · 어두운 화면</dd>
+    </dl></div>
+  </div>
+</dialog>
+<noscript>레코드랩은 자바스크립트를 켜야 쓸 수 있어요.</noscript>
+</body>
+</html>

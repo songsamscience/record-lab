@@ -9,8 +9,10 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./songsam-ui.css">
 <script src="./songsam-ui.js"></script>
-  <script type="module" crossorigin src="./assets/index-Bz0sNR58.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BGZI8cBU.css">
+<script src="./songsam-news.js"></script>
+<script src="./news.js"></script>
+  <script type="module" crossorigin src="./assets/index-B6s9aztS.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DhEPtq8v.css">
 </head>
 <body class="ss-root">
 <section class="ss-solo" id="app">
@@ -18,6 +20,7 @@
     <span data-ss-brand data-ss-standalone></span>
     <span class="ss-vr" data-ss-standalone aria-hidden="true"></span>
     <span class="ss-bar__tool" data-ss-standalone><span class="ss-mark ss-mark--sm" data-ss-icon="mic"></span><span class="ss-bar__name" id="toolName">레코드랩</span></span>
+    <button type="button" class="rl-newsbar" data-ss-news data-ss-standalone></button>
     <span class="ss-bar__ctx" id="ctx"></span>
     <span class="ss-bar__acts">
       <button type="button" class="ss-btn ss-btn--quiet" id="again" data-in="done" title="다시 녹음 (R)" aria-label="다시 녹음"><span data-ss-icon="mic"></span><span class="rl-t">다시 녹음</span></button>
@@ -125,7 +128,7 @@
         <div class="ss-row"><p class="ss-help">이 브라우저에만 보관돼요. 함께 쓰는 컴퓨터라면 지우고 나가세요.</p><button type="button" class="ss-btn ss-btn--quiet ss-btn--danger" id="wipe">모두 지우기</button></div></div>
       </details>
     </div>
-    <p class="ss-t-cap rl-foot"><button type="button" class="rl-link" id="help2">도움말</button> · 녹음은 서버로 보내지 않아요</p>
+    <p class="ss-t-cap rl-foot"><button type="button" class="rl-link" id="help2">도움말</button><span class="rl-news"> · <button type="button" data-ss-news></button></span> · 녹음은 서버로 보내지 않아요</p>
   </div></main>
   <footer class="ss-strip" data-ss-brand data-ss-standalone></footer>
 </section>
